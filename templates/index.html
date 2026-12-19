@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyNova Airways Assistant</title>
+<style>
+body{margin:0;font:16px system-ui,sans-serif;background:#eef2f7;display:flex;justify-content:center}
+#app{width:100%;max-width:720px;height:100vh;display:flex;flex-direction:column;background:#fff}
+header{background:#0b3d91;color:#fff;padding:16px 20px}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.8}
+#log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:80%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.4}
+.u{align-self:flex-end;background:#0b3d91;color:#fff}.b{align-self:flex-start;background:#e9edf3}
+#chips{padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}
+#chips button{border:1px solid #0b3d91;background:#fff;color:#0b3d91;border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid #ddd}
+input{flex:1;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+form button{background:#0b3d91;color:#fff;border:0;border-radius:8px;padding:0 20px;cursor:pointer}
+</style></head><body><div id="app">
+<header><h1>✈ SkyNova Airways Assistant</h1><p>Answers based on {{count}} support Q&amp;As</p></header>
+<div id="log"><div class="m b">Hello! Ask me about bookings, baggage, check-in, refunds and more.</div></div>
+<div id="chips">{% for s in samples %}<button type="button">{{s}}</button>{% endfor %}</div>
+<form id="f"><input id="q" placeholder="Type your question…" autocomplete="off" autofocus><button>Send</button></form></div>
+<script>
+const log=document.getElementById('log'),q=document.getElementById('q'),hist=[];
+function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+async function send(t){if(!t.trim())return;add(t,'u');hist.push({role:'user',content:t});const w=add('…','b');
+ try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist})});
+ const j=await r.json();w.textContent=j.reply;hist.push({role:'assistant',content:j.reply})}catch(e){w.textContent='Network error.'}}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=q.value;q.value='';send(t)};
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>send(b.textContent));
+</script></body></html>
