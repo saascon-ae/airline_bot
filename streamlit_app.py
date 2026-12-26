@@ -9,9 +9,11 @@ load_dotenv(os.path.join(BASE, ".env"))
 MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 # Key: Streamlit Cloud secrets first, then .env / environment.
+secrets_error = None
 try:
     api_key = st.secrets["OPENAI_API_KEY"]
-except Exception:
+except Exception as e:
+    secrets_error = f"{type(e).__name__}: {e}"
     api_key = os.getenv("OPENAI_API_KEY")
 
 
@@ -37,6 +39,9 @@ st.caption(f"Answers based on {n} support Q&As")
 
 if not api_key:
     st.error("OPENAI_API_KEY is not set. Add it to Streamlit secrets or .env.")
+    if secrets_error:
+        st.info(f"Reading secrets failed ({secrets_error}). Secrets must be TOML: "
+                'OPENAI_API_KEY = "sk-..." (with spaces and double quotes).')
     st.stop()
 
 if "messages" not in st.session_state:
